@@ -1,0 +1,23 @@
+
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          unzip -o ios.zip -d src
+          APP=Payload/MirrorKnight.app
+          mkdir -p $APP
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios14.0 src/main.swift -o $APP/MirrorKnight
+          cp src/Info.plist src/index.html src/*.png $APP/
+          zip -qr MirrorKnight.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MirrorKnight-IPA
+          path: MirrorKnight.ipa
+ 
